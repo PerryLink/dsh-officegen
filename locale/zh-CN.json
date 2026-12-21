@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "纯 JS 办公交付件生成",
+    "description": "零 Office COM 依赖的 PPTX/DOCX/XLSX/PDF 交付件生成，内置 CJK 字符宽度估算与版面溢出预检。"
+  }
+}

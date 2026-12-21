@@ -1,0 +1,7 @@
+- insert:
+    - id: perrylink-office-author
+      name: 'dsh-officegen'
+      config:
+        enabled: true
+        strictCjkOverflowCheck: true
+        maxSummaryBytes: 8192

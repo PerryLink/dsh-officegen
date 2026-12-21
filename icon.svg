@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="PerryLink Office Author">
+  <rect width="128" height="128" rx="28" fill="#0b1020"/>
+  <rect x="10" y="10" width="108" height="108" rx="22" fill="#141b30" stroke="#10b981" stroke-width="3"/>
+  <rect x="26" y="28" width="34" height="32" rx="6" fill="#2563eb"/>
+  <rect x="68" y="28" width="34" height="32" rx="6" fill="#059669"/>
+  <rect x="26" y="68" width="34" height="32" rx="6" fill="#ea580c"/>
+  <rect x="68" y="68" width="34" height="32" rx="6" fill="#dc2626"/>
+</svg>
