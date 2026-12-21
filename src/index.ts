@@ -1,4 +1,4 @@
-import { defineTool } from '@deepseek-ai/dsh-tools'
+import { defineTool as baseDefineTool, type InferArgs, type ParameterSchemaSpec, type ToolDefinition, type ValueSchemaSpec } from '@deepseek-ai/dsh-tools'
 import type { Context } from '@deepseek-ai/cordis'
 import { DEFAULT_OFFICE_AUTHOR_CONFIG, type OfficeAuthorConfig, type TextBoxSpec } from './contracts.js'
 import { OfficeAuthorEngine } from './core.js'
@@ -8,11 +8,22 @@ export * from './contracts.js'
 export * from './core.js'
 export * from './guards.js'
 
+type TextBlock = { type: 'text'; text: string }
+
+function defineTool<S extends ParameterSchemaSpec, R>(options: {
+  name: string
+  description: string
+  parameters: S
+  output: { schema: ValueSchemaSpec; render: (args: InferArgs<S>, value: any) => TextBlock[] }
+  execute: (args: InferArgs<S>, exec?: any) => Promise<R>
+}): ToolDefinition {
+  return baseDefineTool(options as never)
+}
+
 export const name = 'dsh-officegen'
 export const inject = ['tools'] as const
 
 export interface OfficeAuthorContext extends Context {
-  effect?: (fn: () => (() => void) | void) => void
 }
 
 const text = (v: string) => [{ type: 'text' as const, text: clampSummary(v) }]
@@ -24,7 +35,7 @@ export function createTools(engine: OfficeAuthorEngine) {
     parameters: {
       fileName: { type: 'string', required: true },
       title: { type: 'string', required: true },
-      slides: { type: 'array', required: true, items: { type: 'object' } },
+      slides: { type: 'array', required: true, items: { type: 'object', additionalProperties: true } },
     },
     output: { schema: { type: 'object', additionalProperties: true }, render: (_a, v: { path: string; slideCount: number }) => text(`PPTX (${v.slideCount} slides) -> ${v.path}`) },
     async execute(args) { return engine.createPptx(args as never) },
@@ -35,7 +46,7 @@ export function createTools(engine: OfficeAuthorEngine) {
     parameters: {
       fileName: { type: 'string', required: true },
       title: { type: 'string', required: true },
-      sections: { type: 'array', required: true, items: { type: 'object' } },
+      sections: { type: 'array', required: true, items: { type: 'object', additionalProperties: true } },
     },
     output: { schema: { type: 'object', additionalProperties: true }, render: (_a, v: { path: string }) => text(`DOCX -> ${v.path}`) },
     async execute(args) { return engine.createDocx(args as never) },
@@ -45,7 +56,7 @@ export function createTools(engine: OfficeAuthorEngine) {
     description: 'Author a multi-sheet XLSX workbook in pure JS.',
     parameters: {
       fileName: { type: 'string', required: true },
-      sheets: { type: 'array', required: true, items: { type: 'object' } },
+      sheets: { type: 'array', required: true, items: { type: 'object', additionalProperties: true } },
     },
     output: { schema: { type: 'object', additionalProperties: true }, render: (_a, v: { path: string; sheetCount: number }) => text(`XLSX (${v.sheetCount} sheets) -> ${v.path}`) },
     async execute(args) { return engine.createXlsx(args as never) },
@@ -64,9 +75,9 @@ export function createTools(engine: OfficeAuthorEngine) {
   const validateLayout = defineTool({
     name: 'office_validate_layout',
     description: 'Pre-check CJK/Latin text boxes for line overflow before rendering.',
-    parameters: { boxes: { type: 'array', required: true, items: { type: 'object' } } },
+    parameters: { boxes: { type: 'array', required: true, items: { type: 'object', additionalProperties: true } } },
     output: { schema: { type: 'object', additionalProperties: true }, render: (_a, v: { ok: boolean; overflowCount: number }) => text(`Layout ok=${v.ok}, overflows=${v.overflowCount}`) },
-    async execute(args) { return engine.validateLayout(args.boxes as TextBoxSpec[]) },
+    async execute(args) { return engine.validateLayout(args.boxes as unknown as TextBoxSpec[]) },
   })
   const renderPreview = defineTool({
     name: 'office_render_preview',
@@ -84,7 +95,7 @@ export async function apply(ctx: OfficeAuthorContext, rawConfig: Partial<OfficeA
   const engine = new OfficeAuthorEngine(config)
   if (!config.enabled) return engine
   const registerAll = () => { for (const tool of createTools(engine)) ctx.tools.register(tool) }
-  if (typeof ctx.effect === 'function') ctx.effect(() => { registerAll() })
+  if (typeof ctx.effect === 'function') ctx.effect(() => { registerAll(); return () => {} })
   else registerAll()
   return engine
 }

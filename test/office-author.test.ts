@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
-import { OfficeAuthorEngine } from '../src/core.ts'
-import { estimateCjkTextWidthPt, validateLayoutBoxes } from '../src/guards.ts'
-import { apply } from '../src/index.ts'
+import { OfficeAuthorEngine } from '../lib/core.js'
+import { estimateCjkTextWidthPt, validateLayoutBoxes } from '../lib/guards.js'
+import { apply } from '../lib/index.js'
 
 test('CJK width estimator detects mixed Chinese/English text-box overflow', () => {
   assert.ok(estimateCjkTextWidthPt('中文字宽测试', 16) > estimateCjkTextWidthPt('abcdef', 16))
