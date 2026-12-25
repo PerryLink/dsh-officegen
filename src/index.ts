@@ -94,6 +94,7 @@ export async function apply(ctx: OfficeAuthorContext, rawConfig: Partial<OfficeA
   const config: OfficeAuthorConfig = { ...DEFAULT_OFFICE_AUTHOR_CONFIG, ...rawConfig }
   const engine = new OfficeAuthorEngine(config)
   if (!config.enabled) return
+  ctx.provide?.('perrylinkOfficeAuthor', engine)
   const registerAll = () => { for (const tool of createTools(engine)) ctx.tools.register(tool) }
   if (typeof ctx.effect === 'function') ctx.effect(() => { registerAll(); return () => {} })
   else registerAll()
