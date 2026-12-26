@@ -1,6 +1,6 @@
 {
   "name": "dsh-officegen",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Pure-JS formal office deliverable authoring (PPTX, DOCX, XLSX, PDF) for DeepSeek Harness: zero Office COM dependency, built-in CJK width overflow pre-check, corporate theme tokens, and optional local Typst/LibreOffice preview bridge.",
   "type": "module",
   "main": "./lib/index.js",
