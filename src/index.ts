@@ -3,6 +3,7 @@ import type { Context } from '@deepseek-ai/cordis'
 import { DEFAULT_OFFICE_AUTHOR_CONFIG, type OfficeAuthorConfig, type TextBoxSpec } from './contracts.js'
 import { OfficeAuthorEngine } from './core.js'
 import { clampSummary } from './guards.js'
+import { toStructuredSetupHint } from './internal/setup-hint.js'
 
 export * from './contracts.js'
 export * from './core.js'
@@ -83,8 +84,25 @@ export function createTools(engine: OfficeAuthorEngine) {
     name: 'office_render_preview',
     description: 'Check optional local Typst/LibreOffice CLI availability for page-by-page PNG preview.',
     parameters: { filePath: { type: 'string', required: true } },
-    output: { schema: { type: 'object', additionalProperties: true }, render: (_a, v: { mode: string }) => text(`Preview mode: ${v.mode}`) },
-    async execute(args) { return engine.renderPreviewStatus(args.filePath) },
+    output: {
+      schema: { type: 'object', additionalProperties: true },
+      render: (_a, v: { mode: string; setupHint?: { summary: string; nextAction: string } }) =>
+        text(v.setupHint ? `Preview mode: ${v.mode} | ${v.setupHint.summary}` : `Preview mode: ${v.mode}`),
+    },
+    async execute(args) {
+      const status = engine.renderPreviewStatus(args.filePath)
+      if (!status.typstAvailable && !status.libreOfficeAvailable) {
+        return {
+          ...status,
+          setupHint: toStructuredSetupHint({
+            code: 'E_OFFICEGEN_NO_PREVIEW_CLI',
+            summary: '未检测到 Typst 或 LibreOffice CLI，当前使用 pure-js-layout-audit 纯 JS 排版审计模式',
+            nextAction: '如需逐页 PNG 渲染预览，请安装 Typst 或 LibreOffice 并设置环境变量 DSH_TYPST_BIN / DSH_LIBREOFFICE_BIN',
+          }),
+        }
+      }
+      return status
+    },
   })
 
   return [createPptx, createDocx, createXlsx, createPdf, validateLayout, renderPreview]

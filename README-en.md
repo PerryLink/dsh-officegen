@@ -10,7 +10,7 @@ DeepSeek Harness `>=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25` · Pure-JS PP
 
 ## Overview
 
-`dsh-officegen` (Cordis Row ID: `perrylink-office-author`) is an offline DeepSeek Harness plugin for generating formal office deliverables. Its default path builds PPTX, DOCX, XLSX, and PDF files in 100% pure JavaScript with zero Office COM or native compilation dependencies, includes built-in **CJK character-width and text-box overflow pre-checks** (`office_validate_layout`), supports corporate theme tokens and optional local Typst/LibreOffice preview rendering, and isolates all writes under `$DSH_HOME/dsh-officegen/outputs/`.
+`dsh-officegen` is an offline DeepSeek Harness plugin for generating formal office deliverables. Its default path builds PPTX, DOCX, XLSX, and PDF files in 100% pure JavaScript with zero Office COM or native compilation dependencies, includes built-in **CJK character-width and text-box overflow pre-checks** (`office_validate_layout`), supports corporate theme tokens and optional local Typst/LibreOffice preview rendering, and isolates all writes under `$DSH_HOME/dsh-officegen/outputs/`.
 
 ## Quick Start
 
@@ -32,13 +32,13 @@ dsh plugin --profile <profile> add dsh-officegen
         maxSummaryBytes: 8192
 ```
 
-3. Validate layout fit with `office_validate_layout`, then author deliverables with `office_create_pptx`, `office_create_docx`, `office_create_xlsx`, or `office_create_pdf`.
+3. Try a first prompt in chat: `Run office_validate_layout on this quarterly report outline to check CJK text-box overflow, then generate a deck with office_create_pptx`. You can also use `office_create_docx`, `office_create_xlsx`, or `office_create_pdf`.
 
 ## Core Capabilities
 
-- **100% pure-JS authoring (G4)**: Generates PPTX, DOCX, XLSX, and PDF offline with zero Microsoft Office COM, Python, or native build dependencies.
+- **100% pure-JS authoring**: Generates PPTX, DOCX, XLSX, and PDF offline with zero Microsoft Office COM, Python, or native build dependencies.
 - **CJK layout overflow pre-check (`office_validate_layout`)**: Estimates CJK/Latin mixed-script widths to catch text-box overflow before writing final files.
-- **Isolated output directory (G7)**: Enforces `realpath`-verified writes strictly inside `$DSH_HOME/dsh-officegen/outputs/`.
+- **Isolated output directory**: Enforces `realpath`-verified writes strictly inside `$DSH_HOME/dsh-officegen/outputs/`.
 - **Optional local preview bridge (`office_render_preview`)**: Bridges locally installed Typst or LibreOffice when visual page previews are requested.
 
 ## How It Works

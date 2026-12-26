@@ -10,7 +10,7 @@ DeepSeek Harness `>=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25` · 纯 JS 正
 
 ## 简介
 
-`dsh-officegen`（Cordis Row ID：`perrylink-office-author`）是面向正式办公文档生成的 DeepSeek Harness 纯离线插件。默认路径 100% 纯 JS 生成 PPTX、DOCX、XLSX 与 PDF，零 Office COM 与原生编译依赖，内置 **CJK 字符宽度估算与文本框溢出预检**（`office_validate_layout`），支持企业主题 Token 与可选本机 Typst/LibreOffice 预览桥接，并将全部输出隔离在 `$DSH_HOME/dsh-officegen/outputs/` 目录内。
+`dsh-officegen`是面向正式办公文档生成的 DeepSeek Harness 纯离线插件。默认路径 100% 纯 JS 生成 PPTX、DOCX、XLSX 与 PDF，零 Office COM 与原生编译依赖，内置 **CJK 字符宽度估算与文本框溢出预检**（`office_validate_layout`），支持企业主题 Token 与可选本机 Typst/LibreOffice 预览桥接，并将全部输出隔离在 `$DSH_HOME/dsh-officegen/outputs/` 目录内。
 
 ## 快速上手
 
@@ -32,13 +32,13 @@ dsh plugin --profile <profile> add dsh-officegen
         maxSummaryBytes: 8192
 ```
 
-3. 使用 `office_validate_layout` 预检文本版式溢出，再通过 `office_create_pptx`、`office_create_docx`、`office_create_xlsx` 或 `office_create_pdf` 生成正式成品文件。
+3. 安装后在对话中直接试一句：`先用 office_validate_layout 预检这份季度汇报大纲的中文版式溢出，再用 office_create_pptx 生成演示文稿`。也可按需调用 `office_create_docx`、`office_create_xlsx` 或 `office_create_pdf`。
 
 ## 核心能力
 
-- **纯 JS 全格式生成（G4）**：无需安装 Microsoft Office、Python 或原生编译模块，纯离线生成 PPTX、DOCX、XLSX 与 PDF。
+- **纯 JS 全格式生成**：无需安装 Microsoft Office、Python 或原生编译模块，纯离线生成 PPTX、DOCX、XLSX 与 PDF。
 - **CJK 版式溢出预检（`office_validate_layout`）**：针对中英文混排场景估算字符宽度与文本框容量，提前发现标题折行与文本截断。
-- **隔离输出目录（G7）**：全部生成文件经 `realpath` 锁定在 `$DSH_HOME/dsh-officegen/outputs/` 内，杜绝路径穿越。
+- **隔离输出目录**：全部生成文件经 `realpath` 锁定在 `$DSH_HOME/dsh-officegen/outputs/` 内，杜绝路径穿越。
 - **可选本机预览桥接（`office_render_preview`）**：当本机已安装 Typst 或 LibreOffice 时可按需渲染视觉预览图。
 
 ## 工作原理
