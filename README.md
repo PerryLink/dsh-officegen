@@ -5,8 +5,13 @@
 [English](README-en.md)
 
 <!-- automd:compat -->
-DeepSeek Harness `>=0.4.0-alpha.1 <0.5.0-0` · Node `>=24.9.0 <25` · 纯 JS 正式办公文档（PPTX / DOCX / XLSX / PDF）生成插件
+DeepSeek Harness `>=0.4.0-rc.1 <0.5.0-0` · Node `>=24.9.0 <25` · 纯 JS 正式办公文档（PPTX / DOCX / XLSX / PDF）生成插件
 <!-- automd:compat -->
+
+
+### 装完后第一句试试
+
+> 使用 dsh-officegen 对当前工作区执行一次快速检查并输出结构化摘要。
 
 ## 简介
 
@@ -33,6 +38,11 @@ dsh plugin --profile <profile> add dsh-officegen
 ```
 
 3. 安装后在对话中直接试一句：`先用 office_validate_layout 预检这份季度汇报大纲的中文版式溢出，再用 office_create_pptx 生成演示文稿`。也可按需调用 `office_create_docx`、`office_create_xlsx` 或 `office_create_pdf`。
+
+
+### 从 DSH Desktop 市场安装
+
+所有 PerryLink 插件均可在 DSH Desktop 内置市场中浏览：**市场 → 来源 → 添加来源 → 粘贴** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ 选中**。安装仍需通过市场的 npm 身份校验与你的确认。
 
 ## 核心能力
 
@@ -74,7 +84,7 @@ dsh plugin --profile <profile> add dsh-officegen
 
 ## 兼容性
 
-- **DeepSeek Harness**：`>=0.4.0-alpha.1 <0.5.0-0`
+- **DeepSeek Harness**：`>=0.4.0-rc.1 <0.5.0-0`
 - **Node.js**：`>=24.9.0 <25`
 - **包管理器**：`pnpm@11.28.5`
 

@@ -113,7 +113,16 @@ export async function apply(ctx: OfficeAuthorContext, rawConfig: Partial<OfficeA
   const engine = new OfficeAuthorEngine(config)
   if (!config.enabled) return
   ctx.provide?.('perrylinkOfficeAuthor', engine)
-  const registerAll = () => { for (const tool of createTools(engine)) ctx.tools.register(tool) }
-  if (typeof ctx.effect === 'function') ctx.effect(() => { registerAll(); return () => {} })
+  const registerAll = (): (() => void) => {
+    const disposers: Array<() => void> = []
+    for (const tool of createTools(engine)) {
+      const dispose = ctx.tools.register(tool)
+      if (typeof dispose === 'function') disposers.push(dispose)
+    }
+    return () => {
+      for (const dispose of disposers.reverse()) dispose()
+    }
+  }
+  if (typeof ctx.effect === 'function') ctx.effect(registerAll, 'dsh-officegen: tools')
   else registerAll()
 }
