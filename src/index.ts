@@ -16,6 +16,7 @@ function defineTool<S extends ParameterSchemaSpec, R>(options: {
   description: string
   parameters: S
   output: { schema: ValueSchemaSpec; render: (args: InferArgs<S>, value: any) => TextBlock[] }
+  isConcurrencySafe?: (args: InferArgs<S>) => boolean
   execute: (args: InferArgs<S>, exec?: any) => Promise<R>
 }): ToolDefinition {
   return baseDefineTool(options as never)
@@ -29,6 +30,41 @@ export interface OfficeAuthorContext extends Context {
 
 const text = (v: string) => [{ type: 'text' as const, text: clampSummary(v) }]
 
+const SETUP_HINT_SCHEMA: ValueSchemaSpec = {
+  type: 'object',
+  additionalProperties: false,
+  properties: {
+    code: { type: 'string' },
+    summary: { type: 'string' },
+    nextAction: { type: 'string' },
+    yamlSnippet: { type: 'string' },
+    docUrl: { type: 'string' },
+  },
+}
+
+const LAYOUT_RESULT_SCHEMA: ValueSchemaSpec = {
+  type: 'object',
+  additionalProperties: false,
+  properties: {
+    ok: { type: 'boolean' },
+    overflowCount: { type: 'number' },
+    issues: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        properties: {
+          boxId: { type: 'string', required: true },
+          estimatedLines: { type: 'number', required: true },
+          maxLines: { type: 'number', required: true },
+          overflow: { type: 'boolean', required: true },
+          suggestion: { type: 'string' },
+        },
+      },
+    },
+  },
+}
+
 export function createTools(engine: OfficeAuthorEngine) {
   const createPptx = defineTool({
     name: 'office_create_pptx',
@@ -38,7 +74,19 @@ export function createTools(engine: OfficeAuthorEngine) {
       title: { type: 'string', required: true },
       slides: { type: 'array', required: true, items: { type: 'object', additionalProperties: true } },
     },
-    output: { schema: { type: 'object', additionalProperties: true }, render: (_a, v: { path: string; slideCount: number }) => text(`PPTX (${v.slideCount} slides) -> ${v.path}`) },
+    output: {
+      schema: {
+        type: 'object',
+        additionalProperties: false,
+        properties: {
+          path: { type: 'string' },
+          sha256: { type: 'string' },
+          slideCount: { type: 'number' },
+          layout: LAYOUT_RESULT_SCHEMA,
+        },
+      },
+      render: (_a, v: { path: string; slideCount: number }) => text(`PPTX (${v.slideCount} slides) -> ${v.path}`),
+    },
     async execute(args) { return engine.createPptx(args as never) },
   })
   const createDocx = defineTool({
@@ -49,7 +97,18 @@ export function createTools(engine: OfficeAuthorEngine) {
       title: { type: 'string', required: true },
       sections: { type: 'array', required: true, items: { type: 'object', additionalProperties: true } },
     },
-    output: { schema: { type: 'object', additionalProperties: true }, render: (_a, v: { path: string }) => text(`DOCX -> ${v.path}`) },
+    output: {
+      schema: {
+        type: 'object',
+        additionalProperties: false,
+        properties: {
+          path: { type: 'string' },
+          sha256: { type: 'string' },
+          sectionCount: { type: 'number' },
+        },
+      },
+      render: (_a, v: { path: string }) => text(`DOCX -> ${v.path}`),
+    },
     async execute(args) { return engine.createDocx(args as never) },
   })
   const createXlsx = defineTool({
@@ -59,7 +118,18 @@ export function createTools(engine: OfficeAuthorEngine) {
       fileName: { type: 'string', required: true },
       sheets: { type: 'array', required: true, items: { type: 'object', additionalProperties: true } },
     },
-    output: { schema: { type: 'object', additionalProperties: true }, render: (_a, v: { path: string; sheetCount: number }) => text(`XLSX (${v.sheetCount} sheets) -> ${v.path}`) },
+    output: {
+      schema: {
+        type: 'object',
+        additionalProperties: false,
+        properties: {
+          path: { type: 'string' },
+          sha256: { type: 'string' },
+          sheetCount: { type: 'number' },
+        },
+      },
+      render: (_a, v: { path: string; sheetCount: number }) => text(`XLSX (${v.sheetCount} sheets) -> ${v.path}`),
+    },
     async execute(args) { return engine.createXlsx(args as never) },
   })
   const createPdf = defineTool({
@@ -70,22 +140,45 @@ export function createTools(engine: OfficeAuthorEngine) {
       title: { type: 'string', required: true },
       lines: { type: 'array', required: true, items: { type: 'string' } },
     },
-    output: { schema: { type: 'object', additionalProperties: true }, render: (_a, v: { path: string; bytes: number }) => text(`PDF (${v.bytes}B) -> ${v.path}`) },
+    output: {
+      schema: {
+        type: 'object',
+        additionalProperties: false,
+        properties: {
+          path: { type: 'string' },
+          sha256: { type: 'string' },
+          bytes: { type: 'number' },
+        },
+      },
+      render: (_a, v: { path: string; bytes: number }) => text(`PDF (${v.bytes}B) -> ${v.path}`),
+    },
     async execute(args) { return engine.createPdf(args as never) },
   })
   const validateLayout = defineTool({
     name: 'office_validate_layout',
     description: 'Pre-check CJK/Latin text boxes for line overflow before rendering.',
     parameters: { boxes: { type: 'array', required: true, items: { type: 'object', additionalProperties: true } } },
-    output: { schema: { type: 'object', additionalProperties: true }, render: (_a, v: { ok: boolean; overflowCount: number }) => text(`Layout ok=${v.ok}, overflows=${v.overflowCount}`) },
+    isConcurrencySafe: () => true,
+    output: { schema: LAYOUT_RESULT_SCHEMA, render: (_a, v: { ok: boolean; overflowCount: number }) => text(`Layout ok=${v.ok}, overflows=${v.overflowCount}`) },
     async execute(args) { return engine.validateLayout(args.boxes as unknown as TextBoxSpec[]) },
   })
   const renderPreview = defineTool({
     name: 'office_render_preview',
     description: 'Check optional local Typst/LibreOffice CLI availability for page-by-page PNG preview.',
     parameters: { filePath: { type: 'string', required: true } },
+    isConcurrencySafe: () => true,
     output: {
-      schema: { type: 'object', additionalProperties: true },
+      schema: {
+        type: 'object',
+        additionalProperties: false,
+        properties: {
+          filePath: { type: 'string' },
+          typstAvailable: { type: 'boolean' },
+          libreOfficeAvailable: { type: 'boolean' },
+          mode: { type: 'string' },
+          setupHint: SETUP_HINT_SCHEMA,
+        },
+      },
       render: (_a, v: { mode: string; setupHint?: { summary: string; nextAction: string } }) =>
         text(v.setupHint ? `Preview mode: ${v.mode} | ${v.setupHint.summary}` : `Preview mode: ${v.mode}`),
     },
@@ -109,6 +202,8 @@ export function createTools(engine: OfficeAuthorEngine) {
 }
 
 export async function apply(ctx: OfficeAuthorContext, rawConfig: Partial<OfficeAuthorConfig> = {}): Promise<void> {
+  const fiber = (ctx as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
+  if (fiber?.isDisposed || fiber?.signal?.aborted) return
   const config: OfficeAuthorConfig = { ...DEFAULT_OFFICE_AUTHOR_CONFIG, ...rawConfig }
   const engine = new OfficeAuthorEngine(config)
   if (!config.enabled) return

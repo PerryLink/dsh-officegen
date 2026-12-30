@@ -5,13 +5,13 @@
 [English](README-en.md)
 
 <!-- automd:compat -->
-DeepSeek Harness `>=0.4.0-rc.1 <0.5.0-0` · Node `>=24.9.0 <25 || >=26.13.1` · 纯 JS 正式办公文档（PPTX / DOCX / XLSX / PDF）生成插件
-<!-- automd:compat -->
+DeepSeek Harness `>=0.4.0-rc.1 <0.5.0-0`（已适配 `0.4.1-alpha.1` PTC 默认模式） · Node `^24.22.3 || >=26.13.1` · 纯 JS 正式办公文档（PPTX / DOCX / XLSX / PDF）生成插件
+<!-- /automd:compat -->
 
 
 ### 装完后第一句试试
 
-> 使用 dsh-officegen 对当前工作区执行一次快速检查并输出结构化摘要。
+> 先用 `office_validate_layout` 预检这份季度汇报大纲的中文版式溢出，再用 `office_create_pptx` 生成演示文稿。
 
 ## 简介
 
@@ -84,8 +84,8 @@ dsh plugin --profile <profile> add dsh-officegen
 
 ## 兼容性
 
-- **DeepSeek Harness**：`>=0.4.0-rc.1 <0.5.0-0`
-- **Node.js**：`>=24.9.0 <25 || >=26.13.1`
+- **DeepSeek Harness**：`>=0.4.0-rc.1 <0.5.0-0`（已适配 `0.4.1-alpha.1` PTC 默认模式）
+- **Node.js**：`^24.22.3 || >=26.13.1`
 - **包管理器**：`pnpm@11.28.5`
 
 ## 扩展与进阶
@@ -116,3 +116,4 @@ pnpm run check
 本项目基于 [Apache-2.0](LICENSE) 许可证开源。
 
 <!-- automd:footer -->
+<!-- /automd:footer -->
