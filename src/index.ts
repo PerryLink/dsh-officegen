@@ -4,6 +4,7 @@ import { DEFAULT_OFFICE_AUTHOR_CONFIG, type OfficeAuthorConfig, type TextBoxSpec
 import { OfficeAuthorEngine } from './core.js'
 import { clampSummary } from './guards.js'
 import { toStructuredSetupHint } from './internal/setup-hint.js'
+import { isFiberLive } from '@perrylink/dsh-core/runtime/lifecycle'
 
 export * from './contracts.js'
 export * from './core.js'
@@ -202,8 +203,7 @@ export function createTools(engine: OfficeAuthorEngine) {
 }
 
 export async function apply(ctx: OfficeAuthorContext, rawConfig: Partial<OfficeAuthorConfig> = {}): Promise<void> {
-  const fiber = (ctx as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
-  if (fiber?.isDisposed || fiber?.signal?.aborted) return
+  if (!isFiberLive(ctx)) return
   const config: OfficeAuthorConfig = { ...DEFAULT_OFFICE_AUTHOR_CONFIG, ...rawConfig }
   const engine = new OfficeAuthorEngine(config)
   if (!config.enabled) return
